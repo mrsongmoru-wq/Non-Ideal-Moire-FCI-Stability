@@ -56,8 +56,8 @@ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 julia --project=. examples/run_tmbg_stability_check.jl
 ```
 
-The second command executes the complete validated tMBG workflow in one
-sequence:
+The second command executes the tMBG workflow for the hWF field direction
+that matches the conventional LL reference.
 
 1. construct the zero-field tMBG continuum bands;
 2. build the magnetic hybrid-Wannier basis and export the full magnetic
@@ -68,9 +68,13 @@ sequence:
 5. project it onto the zero-field bands and save the ideal-component
    distribution.
 
-Results are written to `results/tmbg_pq1_20_lg11_smax5/` by default.  The
-complete magnetic model cache is large and is intentionally regenerated
-locally.
+Results are written to `results/tmbg_pq1_20_lg11_smax5_signm1/` by default.
+The case metadata records `hwf_field_sign=-1`. The projection summary reports
+the six sublattice populations and the integrated zero-field target-band
+weight. To reproduce the historical field direction, use
+`julia --project=. examples/run_tmbg_stability_check.jl --field-sign 1`.
+Its default output directory is `results/tmbg_pq1_20_lg11_smax5/`. The workflow
+checks the field sign before reusing a magnetic model cache.
 
 To plot the two main observables:
 
@@ -127,27 +131,37 @@ The LL comparison saves its magnetic spectrum separately and stores Berry
 curvature, metric trace, trace excess, determinant condition, Chern number,
 and integrated trace-condition measures in one portable `.npz` file.
 
-## Validated tMBG example
+## Field direction and projection benchmark
 
-The repository reproduces the tMBG example analyzed in Ref. [1] at twist
-angle `1.04 deg`,
-`kappa=0.70`, displacement potential `50 meV`, hBN sublattice potential
-`-30 meV`, and physical flux `p/q=1/20`.
+The tMBG comparison uses twist angle `1.04 deg`, `kappa=0.70`,
+displacement potential `50 meV`, hBN sublattice potential `-30 meV`,
+and flux magnitude `1/20` per moiré cell. The hWF code uses the Wang
+momentum coordinates and implements `ky -> ky - signB*x/lB^2`. The
+positive-field setting of the conventional LL code has
+`kx -> kx - y/lB^2` in its Landau gauge. In the Wang Landau gauge
+the equivalent coupling is `ky -> ky + x/lB^2`, corresponding to
+`signB=-1`. The valley and layer potentials are fixed in this comparison.
 
-For the primary hybrid-Wannier calculation:
+The archived hWF reference uses `signB=+1`, six active zero-field bands,
+`lg=11` and `smax=5`. Its selected branch lies close in energy to the
+conventional LL reference but has a different orbital composition.
+Diagonalizing the continuum Hamiltonian in oscillator bases of both
+orientations and projecting on the same centered `40 x 40` moiré
+parallelogram reproduces the archived hWF map for `signB=+1`
+(Pearson correlation 0.995 of the raw momentum weights). Reversing the
+field increases the LL branch's $B_3$ population from 49.4% to 99.8%
+and moves its maximum zero-field projection weight to physical $K'$.
+The hWF calculation with the matching sign exhibits the same change.
 
-- six zero-field bands are retained;
-- the plane-wave cutoff is `lg=11` and the magnetic-translation cutoff is
-  `smax=5`;
-- target magnetic band `79` has `C=1`;
-- the integrated ideal fraction is `0.9999642383553055`;
-- the target component occupies `0.919390352703438` of the central
-  zero-field pair.
+The integrated projection weights depend on the real-space cell and the
+gauge used to identify magnetic and ordinary wavefunctions. Compare
+weights using a common cell, gauge and zero-field band. The per-sublattice
+populations are invariant under a scalar gauge change.
 
-For the conventional LL reference, target band `82` at `NLL=400` on a
-`40 x 16` mesh has `|C|=1` and integrated trace excess
-`eta=0.098808121157`.  The Chern sign differs only by the orientation
-convention used in the LL implementation.
+The conventional LL geometry reference uses band `82`, `NLL=400` and a
+`40 x 16` mesh. It has `|C|=1` and integrated trace excess
+`eta=0.098808121157`. The historical hWF spectrum and projection remain
+under `reference/tmbg_pq1_20_lg11_smax5/`.
 
 ## Repository guide
 

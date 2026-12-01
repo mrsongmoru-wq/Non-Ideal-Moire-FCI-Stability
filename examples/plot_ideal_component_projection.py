@@ -269,7 +269,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--data-dir",
         type=Path,
-        default=root / "results" / "tmbg_pq1_20_lg11_smax5" / "ideal_component_projection",
+        default=root / "results" / "tmbg_pq1_20_lg11_smax5_signm1" / "ideal_component_projection",
     )
     parser.add_argument("--output-stem", type=Path, default=None)
     arguments = parser.parse_args()

@@ -20,6 +20,7 @@ struct CommonBasisProjection
     target_fraction_within_active::Float64
     raw_metric_errors::Vector{Float64}
     raw_metric_eigenvalue_bounds::Matrix{Float64}
+    sublattice_weights::Vector{Float64}
 end
 
 @inline trial_index(alpha::Int, ir::Int, in_index::Int, q::Int, nactive::Int) =

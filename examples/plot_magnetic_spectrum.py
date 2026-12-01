@@ -80,7 +80,7 @@ def main(
 if __name__ == "__main__":
     repository_root = Path(__file__).resolve().parents[1]
     default_directory = (
-        repository_root / "results" / "tmbg_pq1_20_lg11_smax5"
+        repository_root / "results" / "tmbg_pq1_20_lg11_smax5_signm1"
     )
     parser = argparse.ArgumentParser()
     parser.add_argument(

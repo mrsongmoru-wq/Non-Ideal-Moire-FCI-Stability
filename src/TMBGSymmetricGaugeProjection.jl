@@ -83,6 +83,7 @@ function project_group_after_symmetric_gauge(
     gauge_phase = symmetric_gauge_phase(result, fine_dimension, gauge_strength)
     band_weights = zeros(Float64, nactive, l1, l1)
     common_weights = zeros(Float64, l1, l1)
+    sublattice_weights = zeros(Float64, nlocal)
     raw_metric_errors = zeros(Float64, nk)
     raw_metric_eigenvalue_bounds = zeros(Float64, nk, 2)
     plane_wave_amplitudes = zeros(
@@ -141,6 +142,10 @@ function project_group_after_symmetric_gauge(
             tolerance=metric_tolerance,
         )
         flattened .= flattened * correction
+        # A scalar gauge phase leaves local orbital populations invariant.
+        for orbital in 1:nlocal
+            sublattice_weights[orbital] += sum(abs2, @view fine_momentum[orbital, :, :, :])
+        end
 
         for selected_index in 1:nselected, local_index in 1:nlocal
             momentum_slice = @view fine_momentum[local_index, :, :, selected_index]
@@ -196,6 +201,7 @@ function project_group_after_symmetric_gauge(
         target_fraction,
         raw_metric_errors,
         raw_metric_eigenvalue_bounds,
+        sublattice_weights ./ (nk * nselected),
     )
 end
 
