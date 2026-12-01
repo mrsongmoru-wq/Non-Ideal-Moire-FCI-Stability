@@ -60,15 +60,18 @@ struct IdealComponentResult
 end
 
 function select_isolated_target_band(result::MagneticHWModel)
-    _, upper = select_target_upper_group(
-        result.spectrum,
-        result.flux.q;
-        target_chern=-2,
-        upper_reference_energy=25.047077583,
-    )
-    length(upper) == 1 ||
-        error("Expected one isolated upper target branch, got $upper")
-    return only(upper)
+    means = vec(mean(result.spectrum; dims=2))
+    reference_energy = 25.047077583
+    band = argmin(abs.(means .- reference_energy))
+    abs(means[band] - reference_energy) < 2 ||
+        error("No magnetic band near the tMBG reference energy")
+    1 < band < length(means) ||
+        error("Cannot verify isolation at the edge of the computed spectrum")
+    below = minimum(result.spectrum[band, :]) - maximum(result.spectrum[band-1, :])
+    above = minimum(result.spectrum[band+1, :]) - maximum(result.spectrum[band, :])
+    min(below, above) > 0 ||
+        error("The branch nearest the tMBG reference energy is not spectrally isolated")
+    return band
 end
 
 function target_preserving_orthonormalize!(states::Matrix{ComplexF64})

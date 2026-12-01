@@ -1,10 +1,15 @@
-# Validated tMBG reference calculation
+# Historical tMBG reference for hWF field sign +1
 
 These files are the lightweight outputs of
 `examples/run_tmbg_stability_check.jl` for the fixed tMBG case
 `p/q=1/20`, `lg=11`, `smax=5`, and six retained zero-field bands.  The full
 serialized magnetic hybrid-Wannier cache is about 567 MB and is regenerated
 locally rather than committed.
+
+This archive uses `--field-sign 1`. Use the hWF default `--field-sign -1`
+for comparison with the positive-field setting of the conventional LL
+reference. The two hWF signs give different momentum-resolved orbital
+weights at fixed valley.
 
 The isolated target magnetic band is `79`, with multiband correction frame
 `(79,78)`.  The saved trace-condition result is:

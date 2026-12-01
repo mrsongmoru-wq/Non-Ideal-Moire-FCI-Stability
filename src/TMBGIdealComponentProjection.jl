@@ -209,10 +209,8 @@ The isolated weak-field magnetic branch is lifted to the common six-orbital
 plane-wave Hilbert space, transformed from the hWF Landau-gauge convention to
 symmetric gauge, and projected onto the true zero-field energy eigenbasis.
 For the C3-symmetric tMBG model, the exported map is the C3 group projection
-of the target-band weight, normalized by its maximum.  The raw unsymmetrized
-weight is retained in the same table for numerical auditing.  Group projection
-preserves the integrated weight, so the 91.9% target share within the central
-zero-field pair is unchanged.
+of the target-band weight, normalized by its maximum. The same table keeps
+the raw map. Group averaging preserves the integrated target-band weight.
 """
 function write_ideal_component_projection(
     result::MagneticHWModel,
@@ -269,6 +267,10 @@ function write_ideal_component_projection(
         println(io, "method=common_six_orbital_plane_wave_projection")
         println(io, "gauge_transform=exp(-i signB x y / (2 lB^2))")
         println(io, "selected_magnetic_bands=$target_band")
+        println(io, "hwf_field_sign=$(result.flux.signB)")
+        println(io, "ordinary_cell_shape=$(result.l1),$(result.l2 * result.flux.q)")
+        println(io, "sublattice_weights=$(join(projection.sublattice_weights, ','))")
+        println(io, "integrated_target_weight=$(sum(projection.target_weights))")
         println(io, "target_local_band=$target_local")
         println(io, "target_global_band=$(result.hw.band_indices[target_local])")
         println(io, "common_norm=$(sum(projection.common_weights))")
